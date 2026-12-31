@@ -1,0 +1,248 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pháo hoa giao thừa 2027</title>
+<meta name="claude:search" content="Trang đếm ngược giao thừa 2027 bằng tiếng Việt. Nhập tên, chờ đến 0 giờ, bấm nút bắn pháo hoa mang tên mình và xem bảng độ cao. Nền trời đêm, lời chúc neon hồng.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Dancing+Script:wght@700&display=swap">
+<style>
+/* Layout: bầu trời canvas toàn màn hình, một khối nội dung ở giữa/dưới */
+:root{--sky:#070a1a;--sky2:#1b1440;--ink:#fff6fb;--mute:#b9b3d6;--pink:#ff4fa8;--gold:#fff;--panel:rgba(16,12,40,.86);color-scheme:dark;
+--body:'Be Vietnam Pro',system-ui,sans-serif;--script:'Dancing Script',cursive}
+html,body{height:100%;margin:0}
+[hidden]{display:none!important}
+body{background:linear-gradient(var(--sky) 40%,var(--sky2));color:var(--ink);font-family:var(--body);overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;box-sizing:border-box;padding-left:16px;padding-right:16px}
+section{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:420px}
+h1{font-family:var(--script);font-size:clamp(2.4rem,11vw,3.6rem);margin:0;line-height:1.2;text-shadow:0 0 18px var(--pink)}
+p{margin:0;color:var(--mute);line-height:1.6}
+form{display:flex;flex-direction:column;gap:12px;width:100%}
+input{font:600 18px var(--body);text-align:center;padding:14px;border-radius:999px;border:2px solid var(--pink);background:var(--panel);color:var(--ink);box-shadow:0 0 16px rgba(255,79,168,.5)}
+button{font:800 17px var(--body);padding:14px 28px;border-radius:999px;border:0;background:var(--pink);color:#1a0512;cursor:pointer;box-shadow:0 0 22px rgba(255,79,168,.65)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--mute);box-shadow:none}
+#clock{display:flex;gap:10px}
+#clock div{min-width:82px;padding:12px 6px;border-radius:14px;background:var(--panel);border:1px solid rgba(255,79,168,.45)}
+#clock b{display:block;font-size:2.4rem;font-variant-numeric:tabular-nums;color:var(--gold)}
+#clock span{font-size:.8rem;color:var(--mute)}
+#show{justify-content:flex-end;height:100%;box-sizing:border-box;padding-top:56px;padding-bottom:28px;pointer-events:none}
+#show button{pointer-events:auto}
+#board{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100% - 32px));box-sizing:border-box;padding:20px;border-radius:18px;background:var(--panel);border:1px solid var(--pink);box-shadow:0 0 30px rgba(255,79,168,.45);display:flex;flex-direction:column;gap:12px}
+#board h2{margin:0;font-family:var(--script);font-size:1.9rem}
+#big{font-size:3.2rem;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+#list{max-height:28vh;overflow:auto;flex-shrink:0}
+#board{z-index:3;max-height:calc(100% - 24px);overflow:auto}
+#gift{display:flex;flex-direction:column;gap:10px}
+#boxes{display:flex;justify-content:center;gap:10px}
+#boxes button{flex:1;min-width:0;padding:14px 4px;border-radius:16px;font-size:2.2rem;background:transparent;border:2px solid var(--pink);color:var(--ink)}
+#boxes button small{display:block;font-size:.85rem}
+#boxes button.open{background:var(--pink);color:#1a0512;opacity:1}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 4px;border-bottom:1px solid rgba(185,179,214,.25);text-align:left;overflow-wrap:anywhere}
+th{color:var(--mute);font-weight:400}td:last-child,th:last-child{text-align:right}
+#mute{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:12px;z-index:2;padding:8px 14px;font-size:14px}
+#live{font-size:.85rem}
+.wish{position:fixed;left:0;top:100%;white-space:nowrap;font-family:var(--script);font-size:1.15rem;padding:4px 16px;border-radius:999px;border:2px solid var(--pink);box-shadow:0 0 12px var(--pink),inset 0 0 10px rgba(255,79,168,.6);text-shadow:0 0 8px var(--pink);pointer-events:none;animation:up 11s linear forwards}
+@keyframes up{to{transform:translateY(-115vh)}}
+@media (prefers-reduced-motion:reduce){.wish{display:none}}
+</style>
+<audio id="bgm" src="nhac.mp3" loop autoplay preload="auto"></audio>
+<button type="button" class="ghost" id="mute">🔇 Bật nhạc</button>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<section id="start">
+  <h1>Đón năm mới 2027</h1>
+  <p>Nhập tên của bạn để chờ bắn pháo hoa lúc giao thừa.</p>
+  <form id="form"><input id="name" maxlength="24" placeholder="Tên của bạn" autocomplete="off" required><button>Vào đón giao thừa</button><button type="button" class="ghost" id="try" hidden>Xem thử ngay</button></form>
+</section>
+<section id="wait" hidden>
+  <h1 id="hello"></h1>
+  <p>Còn lại đến giao thừa (giờ Việt Nam)</p>
+  <div id="clock"><div><b id="h">00</b><span>giờ</span></div><div><b id="m">00</b><span>phút</span></div><div><b id="s">00</b><span>giây</span></div></div>
+  <p>Cứ để trang mở, đúng 12 giờ đêm nút bắn sẽ hiện ra.</p>
+</section>
+<section id="show" hidden>
+  <h1 id="happy">Chúc mừng năm mới!</h1>
+  <div style="flex:1"></div>
+  <p id="live" aria-live="polite"></p>
+  <button id="fire">🎆 Bắn pháo hoa</button>
+</section>
+</main>
+<div id="board" hidden role="dialog" aria-label="Bảng độ cao pháo hoa">
+  <h2 id="who"></h2>
+  <div id="mine"><p>Pháo hoa của bạn bay cao</p><div id="big"></div></div>
+  <div id="gift" hidden><p id="giftmsg"></p><div id="boxes"></div></div>
+  <div id="list"><table><thead><tr><th>Hạng</th><th>Tên</th><th>Giờ bắn</th><th>Độ cao</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <button id="again">Đóng</button>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const TARGET=Date.UTC(2026,11,31,17,0,0); // 00:00 ngày 1/1/2027 giờ Việt Nam
+let preview=location.hash==='#xemthu', name='', shots=new Map(), timer, ac;
+const RESULT_TEST=location.hash==='#thuketqua';
+const TEST=RESULT_TEST||location.hash==='#thunhom'; // phòng thử riêng, dùng được trước giao thừa
+const ROOM='https://ntfy.sh/phaohoa2027-3828e630eb02caed'+(TEST?'-thu':''), KEY='daban2027'+(TEST?'-thu':'');
+const CLOSE=Date.UTC(2026,11,31,20,0,0); // 03:00 sáng 1/1/2027 giờ Việt Nam: khóa bắn
+const closed=()=>!preview&&(RESULT_TEST||(!TEST&&Date.now()>=CLOSE));
+let synced=false, confirmed=false, announced=false;
+const IN_CLAUDE=/claude/.test(location.hostname);
+let mine=null;try{mine=JSON.parse(localStorage.getItem(KEY))}catch(_){}
+$('try').hidden=!(IN_CLAUDE||preview);
+
+/* ---------- Canvas pháo hoa ---------- */
+const cv=$('sky'),g=cv.getContext('2d');let W,H,rockets=[],parts=[],stars=[],labels=[];
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+stars=Array.from({length:90},()=>[Math.random()*W,Math.random()*H*.8,Math.random()*1.3+.3])}
+addEventListener('resize',size);size();
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function launch(x,ty,label,done,big){rockets.push({x,y:H+10,sy:H+10,ty,t:0,hue:rnd(0,360),label,done,big:big||!!label});whistle()}
+const TYPES=['peony','double','ring','heart','willow','star','crackle'];
+let typeIndex=0;
+function burst(r){
+  const type=TYPES[typeIndex++%TYPES.length],R=Math.min(W,700)*(r.big?.46:.32),sp=R/30,TAU=6.283;
+  const n=r.big?170:100;
+  const add=(vx,vy,o={})=>{if(parts.length<2200)parts.push({x:r.x,y:r.ty,vx,vy,life:1,d:rnd(.008,.014),hue:r.hue+rnd(-15,15),size:2.6,grav:.04,...o})};
+  for(let i=0;i<n;i++){const a=i/n*TAU,c=Math.cos(a),k=Math.sin(a);
+    if(type==='peony'){const v=sp*Math.sqrt(Math.random());add(c*v,k*v)}
+    else if(type==='double'){const inner=i%2;const v=sp*(inner?.5:1);add(c*v,k*v,{hue:r.hue+(inner?150:0)})}
+    else if(type==='ring'){add(c*sp,k*sp*.55,{size:3});if(i%4===0)add(c*sp*.3,k*sp*.3,{hue:50})}
+    else if(type==='heart'){const x=16*k**3,y=-(13*c-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));add(x/16*sp,y/16*sp,{hue:340,grav:.015})}
+    else if(type==='willow'){const v=sp*rnd(.3,.85);add(c*v,k*v,{hue:45,d:rnd(.005,.008),grav:.055,size:2})}
+    else if(type==='star'){const v=sp*(.45+.55*Math.abs(Math.cos(a*2.5))**4);add(c*v,k*v,{grav:.02})}
+    else{const v=sp*rnd(.5,1);add(c*v,k*v,{spark:true,size:2.2,hue:rnd(0,360)})}
+  }
+  if(r.label)labels.push({text:r.label,x:W/2,y:Math.max(r.ty,210),life:1.6});
+  boom();if(r.done)setTimeout(r.done,2400);
+}
+function frame(){
+  g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='source-over';g.fillStyle='rgba(255,255,255,.35)';for(const s of stars)g.fillRect(s[0],s[1],s[2],s[2]);
+  g.globalCompositeOperation='lighter';
+  rockets=rockets.filter(r=>{r.t+=1/65;const e=1-(1-Math.min(r.t,1))**2;r.y=r.sy+(r.ty-r.sy)*e;
+    g.fillStyle='#ffe9b0';g.beginPath();g.arc(r.x+Math.sin(r.t*40),r.y,3,0,7);g.fill();
+    if(r.t>=1){burst(r);return false}return true});
+  parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.045;p.life-=p.d;if(p.life<=0)return false;
+    if(p.spark&&p.life<.6&&Math.random()<.45)return true;
+    g.fillStyle=`hsla(${p.hue},100%,${55+p.life*25}%,${p.life})`;g.beginPath();g.arc(p.x,p.y,p.size,0,7);g.fill();return true});
+  g.globalCompositeOperation='source-over';
+  labels=labels.filter(l=>{l.life-=.008;if(l.life<=0)return false;
+    let f=56;g.font=`700 ${f}px 'Dancing Script',cursive`;const w=g.measureText(l.text).width;if(w>W-32){f*=(W-32)/w;g.font=`700 ${f}px 'Dancing Script',cursive`}
+    g.textAlign='center';g.globalAlpha=Math.min(1,l.life);g.shadowColor='#ff4fa8';g.shadowBlur=24;g.fillStyle='#fff';g.fillText(l.text,l.x,l.y);g.globalAlpha=1;g.shadowBlur=0;return true});
+  requestAnimationFrame(frame);
+}
+frame();
+
+/* ---------- Âm thanh (tự tạo, không cần file) ---------- */
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function whistle(){if(!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(400,t);o.frequency.exponentialRampToValueAtTime(1400,t+1);v.gain.setValueAtTime(.04,t);v.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+1)}
+function boom(){if(!ac)return;const len=ac.sampleRate*1.2|0,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=900;v.gain.value=.5;s.connect(f).connect(v).connect(ac.destination);s.start()}
+
+/* ---------- Lời chúc bay ---------- */
+const WISHES=['Năm mới bình an ✨','An khang thịnh vượng','Vạn sự như ý 🎉','Công việc thuận lợi 🚀','Sức khỏe dồi dào','Tiền vào như nước 💰','Học giỏi, thi đậu','Luôn vui vẻ nhé 🌸',
+'Chúc mừng năm mới 2027 🎆','Phát tài phát lộc 🧧','Tấn tài tấn lộc','Mọi điều ước thành sự thật 🌠','Gia đình hạnh phúc ❤️','Một năm thật rực rỡ 🌟','Cười nhiều hơn năm cũ 😄','Gặp nhiều may mắn 🍀',
+'Tình yêu đong đầy 💕','Đỗ đạt như ý 🎓','Ăn mãi không béo 🍜','Ngủ ngon, mơ đẹp 🌙','Tiền đầy túi, tim đầy tình','Bình an trên mọi nẻo đường','Thăng tiến không ngừng 📈','Tuổi mới nhiều niềm vui'];
+let wi=0;
+function wish(){if(document.hidden)return;const e=document.createElement('div');e.className='wish';e.textContent=WISHES[wi++%WISHES.length];e.setAttribute('aria-hidden','true');document.body.insertBefore(e,document.querySelector('main'));e.style.left=rnd(8,Math.max(9,W-e.offsetWidth-8))+'px';setTimeout(()=>e.remove(),11000)}
+
+/* ---------- Các màn hình ---------- */
+function screen(id){for(const s of ['start','wait','show'])$(s).hidden=s!==id}
+function tick(){
+  const left=TARGET-Date.now();
+  if(left<=0||preview||TEST){clearInterval(timer);return openShow()}
+  const t=Math.ceil(left/1000),p=n=>String(n).padStart(2,'0');
+  $('h').textContent=p(t/3600|0);$('m').textContent=p((t/60|0)%60);$('s').textContent=p(t%60);
+}
+function openShow(){
+  screen('show');$('happy').textContent=TEST?'Phòng thử nhóm':preview&&Date.now()<TARGET?'Xem thử pháo hoa':'Chúc mừng năm mới!';
+  wish();setInterval(wish,1200);
+  [.2,.8,.5].forEach((x,i)=>setTimeout(()=>launch(W*x,H*rnd(.22,.45),null,null,true),i*450));
+  setInterval(()=>{if(!document.hidden&&$('board').hidden&&!rockets.some(r=>r.label))launch(W*rnd(.15,.85),H*rnd(.18,.5))},1700);
+  showButton();watchClose();if(!preview){if(IN_CLAUDE)$('live').textContent='Bản xem trong Claude không thấy được người khác.';else join()}
+}
+$('form').onsubmit=e=>{e.preventDefault();name=$('name').value.trim();if(!name)return;audio();
+  try{localStorage.setItem('ten',name)}catch(_){}
+  if(mine&&!preview)name=mine.name;$('hello').textContent='Chào '+name+'!';screen('wait');timer=setInterval(tick,250);tick()};
+try{$('name').value=localStorage.getItem('ten')||''}catch(_){}
+
+$('try').onclick=()=>{preview=true;if(!$('name').value.trim())$('name').value='Bạn';$('form').requestSubmit()};
+
+$('fire').onclick=()=>{
+  audio();
+  if(closed()||(mine&&!preview)){showBoard();return}
+  $('fire').disabled=true;$('happy').style.visibility='hidden';
+  const m=Math.floor(rnd(10,101)); // 10–100 m
+  const shot={id:Math.random().toString(36).slice(2),name,m,time:Date.now()};
+  if(!preview){mine=shot;try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(_){}send(shot)}
+  shots.set(shot.id,shot);
+  launch(W/2,height(m),name,()=>{$('fire').disabled=false;$('happy').style.visibility='';showButton();showBoard(shot)});
+};
+const height=m=>H*.62-(m-10)/90*(H*.62-110);
+function showButton(){$('fire').textContent=closed()?'🏆 Xem bảng xếp hạng':mine&&!preview?'📋 Xem bảng xếp hạng':'🎆 Bắn pháo hoa'}
+const ranking=()=>[...shots.values()].sort((a,b)=>b.m-a.m||a.time-b.time||a.id.localeCompare(b.id));
+function watchClose(){
+  const check=()=>{
+    if(!closed())return;
+    showButton();$('happy').textContent='Đã đóng bắn pháo hoa';
+    if(!announced&&synced){announced=true;showBoard()}
+  };
+  check();setInterval(check,1000);
+}
+function gift(){
+  const win=closed()&&synced&&confirmed&&mine&&ranking()[0]?.id===mine.id;
+  $('gift').hidden=!win;if(!win)return;
+  let picked=null;try{picked=localStorage.getItem(KEY+'-qua')}catch(_){}
+  $('giftmsg').textContent=picked===null?'🎉 Bạn là TOP 1! Chọn 1 trong 3 hộp quà.':'🎉 Bạn mở được hộp quà 20.000đ! Chụp màn hình gửi chủ trang để nhận quà.';
+  $('boxes').replaceChildren(...[0,1,2].map(i=>{
+    const b=document.createElement('button'),open=picked===String(i),t=document.createElement('small');
+    b.type='button';b.textContent=open?'🧧':'🎁';t.textContent=open?'20.000đ':'Hộp '+(i+1);b.append(t);
+    if(open)b.className='open';b.disabled=picked!==null;
+    b.onclick=()=>{try{localStorage.setItem(KEY+'-qua',i)}catch(_){}boom();gift();[.25,.75].forEach(x=>launch(W*x,H*.3,null,null,true))};
+    return b}));
+}
+function showBoard(shot){
+  shot=shot||mine;
+  $('who').textContent=closed()?'🏆 Công bố xếp hạng':shot?'Pháo hoa của '+shot.name:'Bảng xếp hạng';
+  $('mine').hidden=!shot;if(shot)$('big').textContent=shot.m+' m';
+  table();$('board').hidden=false;$('again').focus();
+}
+function table(){
+  gift();
+  const all=ranking();
+  $('rows').replaceChildren(...all.map((s,i)=>{const tr=document.createElement('tr');for(const v of [i?i+1:'🏆 1',s.name,new Date(s.time).toLocaleTimeString('vi-VN',{hour12:false}),s.m+' m']){const td=document.createElement('td');td.textContent=v;tr.append(td)}return tr}));
+}
+$('again').onclick=()=>{$('board').hidden=true};
+
+/* ---------- Thấy người khác bắn (qua ntfy.sh) ---------- */
+function send(shot){fetch(ROOM,{method:'POST',body:JSON.stringify(shot)}).then(r=>{if(!r.ok)throw 0}).catch(()=>{$('live').textContent='Chưa gửi được cho mọi người. Kiểm tra mạng nhé.'})}
+function join(){
+  try{
+    const es=new EventSource(ROOM+'/sse?since=all');
+    es.onopen=()=>{setTimeout(()=>{synced=true;table()},3000);$('live').textContent='🟢 Đang xem pháo hoa cùng mọi người'};
+    es.onerror=()=>{$('live').textContent='Chưa kết nối được với mọi người.'};
+    es.onmessage=e=>{try{
+      const msg=JSON.parse(e.data),d=JSON.parse(msg.message);
+      if(typeof d.id!=='string'||typeof d.name!=='string'||!(d.m>=10&&d.m<=100)||!isFinite(d.time))return;
+      if(!TEST&&(d.time>=CLOSE||msg.time*1000>=CLOSE+60000))return; // bắn sau 3h không tính
+      if(mine&&d.id===mine.id){confirmed=true;table()}
+      if(shots.has(d.id))return;
+      const shot={id:d.id,name:d.name.slice(0,24),m:Math.floor(d.m),time:+d.time};
+      shots.set(shot.id,shot);table();
+      if(Date.now()-shot.time<30000){launch(W*rnd(.3,.7),height(shot.m),shot.name+' · '+shot.m+' m');$('live').textContent='🎆 '+shot.name+' vừa bắn pháo hoa!'}
+    }catch(_){}};
+  }catch(_){}
+}
+
+/* ---------- Nhạc nền: phát khi vào trang, hết thì lặp lại ---------- */
+const bgm=$('bgm');let muted=false;
+function playMusic(){if(!muted&&bgm.paused)bgm.play().catch(()=>{})}
+bgm.onplay=()=>{$('mute').textContent='🔊 Tắt nhạc'};
+bgm.onpause=()=>{$('mute').textContent='🔇 Bật nhạc'};
+$('mute').onclick=()=>{if(bgm.paused){muted=false;playMusic()}else{muted=true;bgm.pause()}};
+// Trình duyệt thường chặn tự phát tiếng: phát ngay ở lần chạm hoặc gõ phím đầu tiên
+for(const ev of ['pointerdown','keydown'])addEventListener(ev,e=>{if(e.target!==$('mute'))playMusic()});
+playMusic();
+
+addEventListener('hashchange',()=>{preview=location.hash==='#xemthu';$('try').hidden=!(IN_CLAUDE||preview)});
+if(mine)shots.set(mine.id,mine);
+</script>

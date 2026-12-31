@@ -5,7 +5,6 @@
 <meta name="claude:search" content="Trang đếm ngược giao thừa 2027 bằng tiếng Việt. Nhập tên, chờ đến 0 giờ, bấm nút bắn pháo hoa mang tên mình và xem bảng độ cao. Nền trời đêm, lời chúc neon hồng.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Dancing+Script:wght@700&display=swap">
 <style>
-/* Layout: bầu trời canvas toàn màn hình, một khối nội dung ở giữa/dưới */
 :root{--sky:#070a1a;--sky2:#1b1440;--ink:#fff6fb;--mute:#b9b3d6;--pink:#ff4fa8;--gold:#fff;--panel:rgba(16,12,40,.86);color-scheme:dark;
 --body:'Be Vietnam Pro',system-ui,sans-serif;--script:'Dancing Script',cursive}
 html,body{height:100%;margin:0}
@@ -28,11 +27,10 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid var(--mute
 #clock span{font-size:.8rem;color:var(--mute)}
 #show{justify-content:flex-end;height:100%;box-sizing:border-box;padding-top:56px;padding-bottom:28px;pointer-events:none}
 #show button{pointer-events:auto}
-#board{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100% - 32px));box-sizing:border-box;padding:20px;border-radius:18px;background:var(--panel);border:1px solid var(--pink);box-shadow:0 0 30px rgba(255,79,168,.45);display:flex;flex-direction:column;gap:12px}
+#board{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100% - 32px));box-sizing:border-box;padding:20px;border-radius:18px;background:var(--panel);border:1px solid var(--pink);box-shadow:0 0 30px rgba(255,79,168,.45);display:flex;flex-direction:column;gap:12px;z-index:3;max-height:calc(100% - 24px);overflow:auto}
 #board h2{margin:0;font-family:var(--script);font-size:1.9rem}
 #big{font-size:3.2rem;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
 #list{max-height:28vh;overflow:auto;flex-shrink:0}
-#board{z-index:3;max-height:calc(100% - 24px);overflow:auto}
 #gift{display:flex;flex-direction:column;gap:10px}
 #boxes{display:flex;justify-content:center;gap:10px}
 #boxes button{flex:1;min-width:0;padding:14px 4px;border-radius:16px;font-size:2.2rem;background:transparent;border:2px solid var(--pink);color:var(--ink)}
@@ -78,19 +76,18 @@ th{color:var(--mute);font-weight:400}td:last-child,th:last-child{text-align:righ
 </div>
 <script>
 const $=id=>document.getElementById(id);
-const TARGET=Date.UTC(2026,11,31,17,0,0); // 00:00 ngày 1/1/2027 giờ Việt Nam
+const TARGET=Date.UTC(2026,11,31,17,0,0);
 let preview=location.hash==='#xemthu', name='', shots=new Map(), timer, ac;
 const RESULT_TEST=location.hash==='#thuketqua';
-const TEST=RESULT_TEST||location.hash==='#thunhom'; // phòng thử riêng, dùng được trước giao thừa
+const TEST=RESULT_TEST||location.hash==='#thunhom';
 const ROOM='https://ntfy.sh/phaohoa2027-3828e630eb02caed'+(TEST?'-thu':''), KEY='daban2027'+(TEST?'-thu':'');
-const CLOSE=Date.UTC(2026,11,31,20,0,0); // 03:00 sáng 1/1/2027 giờ Việt Nam: khóa bắn
+const CLOSE=Date.UTC(2026,11,31,20,0,0);
 const closed=()=>!preview&&(RESULT_TEST||(!TEST&&Date.now()>=CLOSE));
-let synced=false, confirmed=false, announced=false;
+let synced=false, confirmed=false, announced=false, es=null, pollTimer=null;
 const IN_CLAUDE=/claude/.test(location.hostname);
 let mine=null;try{mine=JSON.parse(localStorage.getItem(KEY))}catch(_){}
 $('try').hidden=!(IN_CLAUDE||preview);
 
-/* ---------- Canvas pháo hoa ---------- */
 const cv=$('sky'),g=cv.getContext('2d');let W,H,rockets=[],parts=[],stars=[],labels=[];
 function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
 stars=Array.from({length:90},()=>[Math.random()*W,Math.random()*H*.8,Math.random()*1.3+.3])}
@@ -133,19 +130,16 @@ function frame(){
 }
 frame();
 
-/* ---------- Âm thanh (tự tạo, không cần file) ---------- */
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 function whistle(){if(!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(400,t);o.frequency.exponentialRampToValueAtTime(1400,t+1);v.gain.setValueAtTime(.04,t);v.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+1)}
 function boom(){if(!ac)return;const len=ac.sampleRate*1.2|0,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=900;v.gain.value=.5;s.connect(f).connect(v).connect(ac.destination);s.start()}
 
-/* ---------- Lời chúc bay ---------- */
 const WISHES=['Năm mới bình an ✨','An khang thịnh vượng','Vạn sự như ý 🎉','Công việc thuận lợi 🚀','Sức khỏe dồi dào','Tiền vào như nước 💰','Học giỏi, thi đậu','Luôn vui vẻ nhé 🌸',
 'Chúc mừng năm mới 2027 🎆','Phát tài phát lộc 🧧','Tấn tài tấn lộc','Mọi điều ước thành sự thật 🌠','Gia đình hạnh phúc ❤️','Một năm thật rực rỡ 🌟','Cười nhiều hơn năm cũ 😄','Gặp nhiều may mắn 🍀',
 'Tình yêu đong đầy 💕','Đỗ đạt như ý 🎓','Ăn mãi không béo 🍜','Ngủ ngon, mơ đẹp 🌙','Tiền đầy túi, tim đầy tình','Bình an trên mọi nẻo đường','Thăng tiến không ngừng 📈','Tuổi mới nhiều niềm vui'];
 let wi=0;
 function wish(){if(document.hidden)return;const e=document.createElement('div');e.className='wish';e.textContent=WISHES[wi++%WISHES.length];e.setAttribute('aria-hidden','true');document.body.insertBefore(e,document.querySelector('main'));e.style.left=rnd(8,Math.max(9,W-e.offsetWidth-8))+'px';setTimeout(()=>e.remove(),11000)}
 
-/* ---------- Các màn hình ---------- */
 function screen(id){for(const s of ['start','wait','show'])$(s).hidden=s!==id}
 function tick(){
   const left=TARGET-Date.now();
@@ -158,7 +152,7 @@ function openShow(){
   wish();setInterval(wish,1200);
   [.2,.8,.5].forEach((x,i)=>setTimeout(()=>launch(W*x,H*rnd(.22,.45),null,null,true),i*450));
   setInterval(()=>{if(!document.hidden&&$('board').hidden&&!rockets.some(r=>r.label))launch(W*rnd(.15,.85),H*rnd(.18,.5))},1700);
-  showButton();watchClose();if(!preview)join()
+  showButton();watchClose();if(!preview)join();
 }
 $('form').onsubmit=e=>{e.preventDefault();name=$('name').value.trim();if(!name)return;audio();
   try{localStorage.setItem('ten',name)}catch(_){}
@@ -171,7 +165,7 @@ $('fire').onclick=()=>{
   audio();
   if(closed()||(mine&&!preview)){showBoard();return}
   $('fire').disabled=true;$('happy').style.visibility='hidden';
-  const m=Math.floor(rnd(10,101)); // 10–100 m
+  const m=Math.floor(rnd(10,101));
   const shot={id:Math.random().toString(36).slice(2),name,m,time:Date.now()};
   if(!preview){mine=shot;try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(_){}send(shot)}
   shots.set(shot.id,shot);
@@ -213,36 +207,63 @@ function table(){
 }
 $('again').onclick=()=>{$('board').hidden=true};
 
-/* ---------- Thấy người khác bắn (qua ntfy.sh) ---------- */
-function send(shot){fetch(ROOM,{method:'POST',body:JSON.stringify(shot)}).then(r=>{if(!r.ok)throw 0}).catch(()=>{$('live').textContent='Chưa gửi được cho mọi người. Kiểm tra mạng nhé.'})}
-function join(){
+function ingestMessage(msg, isHistory){
+  if(!msg||typeof msg.message!=='string')return;
+  if(msg.event&&msg.event!=='message')return;
+  let d;try{d=JSON.parse(msg.message)}catch(_){return}
+  if(!d||typeof d.id!=='string'||typeof d.name!=='string'||!(d.m>=10&&d.m<=100)||!isFinite(d.time))return;
+  if(!TEST&&(d.time>=CLOSE||(msg.time&&msg.time*1000>=CLOSE+60000)))return;
+  if(mine&&d.id===mine.id){confirmed=true;table()}
+  if(shots.has(d.id))return;
+  const shot={id:d.id,name:d.name.slice(0,24),m:Math.floor(d.m),time:+d.time};
+  shots.set(shot.id,shot);table();
+  if(!isHistory&&Date.now()-shot.time<30000){
+    launch(W*rnd(.3,.7),height(shot.m),shot.name+' · '+shot.m+' m');
+    $('live').textContent='🎆 '+shot.name+' vừa bắn pháo hoa!';
+  }
+}
+
+function send(shot, retry=2){
+  fetch(ROOM,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(shot)})
+    .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status)})
+    .catch(err=>{
+      console.warn('send failed:',err);
+      if(retry>0)setTimeout(()=>send(shot,retry-1),1500);
+      else $('live').textContent='Chưa gửi được cho mọi người. Kiểm tra mạng nhé.';
+    });
+}
+
+async function pollHistory(){
   try{
-    const es=new EventSource(ROOM+'/sse?since=all');
-    es.onopen=()=>{setTimeout(()=>{synced=true;table()},3000);$('live').textContent='🟢 Đang xem pháo hoa cùng mọi người'};
-    es.onerror=()=>{$('live').textContent='Chưa kết nối được với mọi người.'};
-    es.onmessage=e=>{try{
-      const msg=JSON.parse(e.data),d=JSON.parse(msg.message);
-      if(typeof d.id!=='string'||typeof d.name!=='string'||!(d.m>=10&&d.m<=100)||!isFinite(d.time))return;
-      if(!TEST&&(d.time>=CLOSE||msg.time*1000>=CLOSE+60000))return; // bắn sau 3h không tính
-      if(mine&&d.id===mine.id){confirmed=true;table()}
-      if(shots.has(d.id))return;
-      const shot={id:d.id,name:d.name.slice(0,24),m:Math.floor(d.m),time:+d.time};
-      shots.set(shot.id,shot);table();
-      if(Date.now()-shot.time<30000){launch(W*rnd(.3,.7),height(shot.m),shot.name+' · '+shot.m+' m');$('live').textContent='🎆 '+shot.name+' vừa bắn pháo hoa!'}
-    }catch(_){}};
+    const r=await fetch(ROOM+'/json?poll=1&since=all',{cache:'no-store'});
+    if(!r.ok)return;
+    const txt=await r.text();
+    for(const line of txt.split('\n')){
+      if(!line.trim())continue;
+      try{ingestMessage(JSON.parse(line),true)}catch(_){}
+    }
+    synced=true;table();
   }catch(_){}
 }
 
-/* ---------- Nhạc nền: phát khi vào trang, hết thì lặp lại ---------- */
+function join(){
+  pollHistory();
+  clearInterval(pollTimer);
+  pollTimer=setInterval(pollHistory,12000);
+  try{
+    if(es)es.close();
+    es=new EventSource(ROOM+'/sse?since=all');
+    es.onopen=()=>{setTimeout(()=>{synced=true;table()},1500);$('live').textContent='🟢 Đang xem pháo hoa cùng mọi người'};
+    es.onerror=()=>{$('live').textContent='Đang đồng bộ lại bảng pháo hoa...'};
+    es.onmessage=e=>{try{ingestMessage(JSON.parse(e.data),false)}catch(_){}};
+  }catch(_){}
+}
+
 const bgm=$('bgm');let muted=false;
 function playMusic(){if(!muted&&bgm.paused)bgm.play().catch(()=>{})}
 bgm.onplay=()=>{$('mute').textContent='🔊 Tắt nhạc'};
 bgm.onpause=()=>{$('mute').textContent='🔇 Bật nhạc'};
 $('mute').onclick=()=>{if(bgm.paused){muted=false;playMusic()}else{muted=true;bgm.pause()}};
-// Trình duyệt thường chặn tự phát tiếng: phát ngay ở lần chạm hoặc gõ phím đầu tiên
 for(const ev of ['pointerdown','keydown'])addEventListener(ev,e=>{if(e.target!==$('mute'))playMusic()});
 playMusic();
-
-addEventListener('hashchange',()=>{preview=location.hash==='#xemthu';$('try').hidden=!(IN_CLAUDE||preview)});
-if(mine)shots.set(mine.id,mine);
 </script>

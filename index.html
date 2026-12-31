@@ -158,7 +158,7 @@ function openShow(){
   wish();setInterval(wish,1200);
   [.2,.8,.5].forEach((x,i)=>setTimeout(()=>launch(W*x,H*rnd(.22,.45),null,null,true),i*450));
   setInterval(()=>{if(!document.hidden&&$('board').hidden&&!rockets.some(r=>r.label))launch(W*rnd(.15,.85),H*rnd(.18,.5))},1700);
-  showButton();watchClose();if(!preview){if(IN_CLAUDE)$('live').textContent='Bản xem trong Claude không thấy được người khác.';else join()}
+  showButton();watchClose();if(!preview)join()
 }
 $('form').onsubmit=e=>{e.preventDefault();name=$('name').value.trim();if(!name)return;audio();
   try{localStorage.setItem('ten',name)}catch(_){}
